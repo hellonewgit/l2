@@ -33,7 +33,6 @@ const props = defineProps({
         default: 0
     }
 })
-
 const emit = defineEmits(['inc', 'dec', 'remove'])
 
 function inc() { emit('inc', props.id) }
