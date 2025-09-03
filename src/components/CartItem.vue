@@ -1,47 +1,58 @@
 <template>
     <div>
-        <h3>{{ title }}</h3>
-        <p>Цена: {{ price }}</p>
-        <div class="controls">
-            <button @click="dec">-</button>
-            <span>{{ qty }}</span>
-            <button @click="inc">+</button>
-            <button @click="remove">х</button>
-        </div>
-        <p>
-            Сумма: {{ price * qty }}
-        </p>
+        <h3>{{ item.title }}</h3>
+        <p>Цена {{ item.price }}</p>
+    </div>
+    <div class="controls">
+        <button @click="dec">-</button>
+        <p>{{ item.qty }}</p>
+        <button @click="inc">+</button>
+        <button @click="remove">X</button>
+    </div>
+    <div class="sum">
+        Сумма: {{ item.qty * item.price }}
     </div>
 </template>
 
 <script setup>
+import { computed } from 'vue'
+import { useCartStore } from '../stores/cart'
+
+const cart = useCartStore()
+
 const props = defineProps({
     id: {
         type: Number,
         required: true
-    },
-    title: {
-        type: String,
-        required: true
-    },
-    price: {
-        type: Number,
-        required: true
-    },
-    qty: {
-        type: Number,
-        default: 0
     }
 })
-const emit = defineEmits(['inc', 'dec', 'remove'])
 
-function inc() { emit('inc', props.id) }
-function dec() { emit('dec', props.id) }
-function remove() { emit('remove', props.id) }
+const item = computed(() => {
+    return cart.items.find(i => i.id === props.id) ?? { title: '', price: 0, qty: 0 }
+})
+
+function inc() {
+    cart.inc(props.id)
+}
+
+function dec() {
+    cart.dec(props.id)
+}
+
+function remove() {
+    cart.remove(props.id)
+}
+
 </script>
 
 <style scoped>
 button {
     margin: 0 0.5rem;
+}
+
+.controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
 }
 </style>
